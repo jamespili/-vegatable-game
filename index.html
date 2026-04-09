@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>蔬菜锦衣卫 - 丝滑原画版</title>
+    <title>蔬菜锦衣卫 - 力拔山兮版</title>
     <style>
         :root { --red: #b91c1c; --scroll: #d4af37; }
         * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-touch-callout: none; }
@@ -11,18 +11,19 @@
         
         #wrapper { position: relative; width: 100%; max-width: 480px; height: 100%; box-shadow: 0 0 20px rgba(0,0,0,0.9); overflow: hidden; background: #111; }
         
-        /* 背景图 */
         #gameBg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
         canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; touch-action: none; }
 
-        #gameUI { position: absolute; top: 0; left: 0; width: 100%; padding: env(safe-area-inset-top, 20px) 20px 15px; display: flex; justify-content: space-between; z-index: 10; color: #fff; text-shadow: 2px 2px 4px #000; pointer-events: none; }
+        /* 游戏界面 UI */
+        #gameUI { position: absolute; top: 0; left: 0; width: 100%; padding: env(safe-area-inset-top, 20px) 20px 15px; display: flex; justify-content: space-between; z-index: 10; color: #fff; text-shadow: 2px 2px 4px #000; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
         #scoreBox { font-size: 22px; font-weight: bold; border-bottom: 2px solid var(--scroll); padding-bottom: 4px;}
         #livesBox { font-size: 20px; color: var(--scroll); letter-spacing: 2px;}
         
         #comboBox { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); color: #fbbf24; font-size: 28px; font-weight: bold; text-shadow: 0 0 15px #b91c1c; opacity: 0; transition: 0.2s; z-index: 10;}
         #frenzyWarning { position: absolute; top: 30%; width: 100%; text-align: center; color: #ef4444; font-size: 42px; font-weight: bold; text-shadow: 0 0 20px #fff; pointer-events: none; opacity: 0; z-index: 15; transition: 0.3s; letter-spacing: 4px;}
 
-        #startScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; z-index: 20; padding-top: 15%; background: rgba(0,0,0,0.65);
+        /* 开屏界面 (已移除 blur 虚化特效) */
+        #startScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; z-index: 20; padding-top: 15%; background: rgba(0,0,0,0.65); transition: opacity 0.3s;}
         .title-scroll { background: rgba(24, 24, 27, 0.95); border: 3px solid #b48608; border-radius: 4px; padding: 15px 40px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.9); margin-bottom: 20px;}
         .title-scroll h1 { font-size: 42px; color: #fbbf24; text-shadow: 2px 2px 4px #000; letter-spacing: 2px;}
         .title-scroll p { color: #a1a1aa; font-size: 14px; letter-spacing: 3px; font-family: sans-serif; margin-top: 5px;}
@@ -36,16 +37,18 @@
             100% { transform: translateY(0px) scale(1); }
         }
 
-        .btn { margin-bottom: env(safe-area-inset-bottom, 40px); padding: 15px 50px; background: linear-gradient(to bottom, #dc2626, #991b1b); color: #fff; border: 2px solid #fbbf24; font-size: 26px; cursor: pointer; border-radius: 30px; font-weight: bold; box-shadow: 0 6px 0 #7f1d1d, 0 10px 20px rgba(0,0,0,0.5); transition: 0.1s; z-index: 22;}
+        .btn { margin-bottom: env(safe-area-inset-bottom, 40px); padding: 15px 50px; background: linear-gradient(to bottom, #dc2626, #991b1b); color: #fff; border: 2px solid #fbbf24; font-size: 26px; cursor: pointer; border-radius: 30px; font-weight: bold; box-shadow: 0 6px 0 #7f1d1d, 0 10px 20px rgba(0,0,0,0.5); transition: 0.1s; z-index: 99;}
         .btn:active { transform: translateY(6px); box-shadow: 0 0px 0 #7f1d1d; }
 
-        /* 优化的加载遮罩 */
+        /* 加载与结束遮罩 */
         #loading { position: absolute; inset: 0; background: #0f172a; color: #fbbf24; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 24px; z-index: 50; font-weight: bold;}
         #loading span { font-size: 16px; color: #94a3b8; margin-top: 15px; font-weight: normal; text-align: center; padding: 0 20px;}
         #progressText { margin-top: 10px; font-size: 32px; color: #ef4444; }
         
-        #gameOverScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); z-index: 30; backdrop-filter: blur(5px);}
-        .hidden { display: none !important; }
+        #gameOverScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.3s;}
+        
+        .hide-element { opacity: 0 !important; pointer-events: none !important; }
+        .show-element { opacity: 1 !important; pointer-events: auto !important; }
     </style>
 </head>
 <body>
@@ -59,7 +62,7 @@
         <span>(首次加载超清原画需要一点时间，请耐心等待)</span>
     </div>
 
-    <div id="gameUI" class="hidden">
+    <div id="gameUI">
         <div id="scoreBox">功勋：<span id="scoreVal">0</span></div>
         <div id="livesBox">令令令令令令令令令令</div> </div>
     <div id="comboBox"></div>
@@ -67,7 +70,7 @@
 
     <canvas id="gameCanvas"></canvas>
     
-    <div id="startScreen" class="hidden">
+    <div id="startScreen" class="hide-element">
         <div class="title-scroll">
             <h1>蔬菜锦衣卫</h1>
             <p>SHU CAI JIN YI WEI</p>
@@ -78,10 +81,10 @@
         <button class="btn" id="startBtn">领命出征</button>
     </div>
 
-    <div id="gameOverScreen" class="hidden">
+    <div id="gameOverScreen">
         <h1 id="statusTitle" style="color: #ef4444; font-size: 48px; margin-bottom: 10px; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);">力竭隐退</h1>
         <p id="finalScore" style="font-size: 24px; color: #fbbf24; margin-bottom: 40px; font-weight: bold;">最终功勋：0</p>
-        <button class="btn" onclick="startGame()">再次出征</button>
+        <button class="btn" id="restartBtn">再次出征</button>
     </div>
 </div>
 
@@ -103,23 +106,18 @@ const VEGGIE_KEYS = ['garlic', 'cucumber', 'corn', 'tomato', 'lotus', 'pepper', 
 const ASSET_LIST = [...VEGGIE_KEYS, 'bg', 'hero', 'bomb']; 
 let loadedCount = 0;
 
-// 带进度的图片预加载器
 function loadAssets() {
     ASSET_LIST.forEach(key => {
         const img = new Image();
-        // 自动识别背景图为 jpg，其他为 png
         img.src = key === 'bg' ? `${key}.jpg` : `${key}.png`;
         img.onload = () => {
             IMAGES[key] = img;
             loadedCount++;
-            
-            // 更新百分比进度
             let percent = Math.floor((loadedCount / ASSET_LIST.length) * 100);
             document.getElementById('progressText').innerText = percent + '%';
-
             if (loadedCount === ASSET_LIST.length) {
-                document.getElementById('loading').classList.add('hidden');
-                document.getElementById('startScreen').classList.remove('hidden');
+                document.getElementById('loading').classList.add('hide-element');
+                document.getElementById('startScreen').classList.remove('hide-element');
             }
         };
         img.onerror = () => { console.error(`图片缺失: ${img.src}`); };
@@ -135,7 +133,6 @@ let frenzyActive = false, frenzyTimer = 0, timeUntilFrenzy = 1000;
 function spawnItem() {
     const isBomb = !frenzyActive && Math.random() < 0.15 + (difficulty * 0.005);
     const key = isBomb ? 'bomb' : VEGGIE_KEYS[Math.floor(Math.random() * VEGGIE_KEYS.length)];
-    
     items.push({
         x: W * 0.15 + Math.random() * (W * 0.7), 
         y: H + 80,
@@ -173,10 +170,12 @@ function addInkSplash(x, y, isBomb) {
 function startGame() {
     items = []; halves = []; slashes = []; particles = [];
     score = 0; lives = 10; combo = 0; difficulty = 0; frenzyActive = false; timeUntilFrenzy = 1000;
-    document.getElementById('startScreen').classList.add('hidden');
-    document.getElementById('gameOverScreen').classList.add('hidden');
-    document.getElementById('gameUI').classList.remove('hidden');
+    
+    document.getElementById('startScreen').classList.add('hide-element');
+    document.getElementById('gameOverScreen').classList.remove('show-element');
+    document.getElementById('gameUI').classList.add('show-element');
     document.getElementById('frenzyWarning').style.opacity = 0;
+    
     updateUI();
     gameActive = true;
     requestAnimationFrame(loop);
@@ -197,8 +196,8 @@ function showCombo() {
 
 function endGame() {
     gameActive = false;
-    document.getElementById('gameUI').classList.add('hidden');
-    document.getElementById('gameOverScreen').classList.remove('hidden');
+    document.getElementById('gameUI').classList.remove('show-element');
+    document.getElementById('gameOverScreen').classList.add('show-element');
     document.getElementById('finalScore').innerText = '最终功勋：' + score;
     const title = document.getElementById('statusTitle');
     title.innerText = score > 200 ? "名震江湖" : "力竭隐退";
@@ -209,7 +208,6 @@ function loop() {
     if (!gameActive) return;
     requestAnimationFrame(loop);
     
-    // 强制把画笔调回完全不透明（核心修复：防止蔬菜隐身）
     ctx.globalAlpha = 1; 
     ctx.clearRect(0, 0, W, H);
 
@@ -290,7 +288,7 @@ function loop() {
         }
 
         ctx.save(); 
-        ctx.globalAlpha = 1; // 强制实体
+        ctx.globalAlpha = 1; 
         ctx.translate(item.x, item.y); 
         ctx.rotate(item.angle);
         if(item.img) ctx.drawImage(item.img, -item.size/2, -item.size/2, item.size, item.size);
@@ -301,7 +299,7 @@ function loop() {
         let h = halves[i];
         h.vy += (H * 0.0008); h.x += h.vx; h.y += h.vy; h.angle += h.spin;
         ctx.save(); 
-        ctx.globalAlpha = 1; // 强制实体
+        ctx.globalAlpha = 1; 
         ctx.translate(h.x, h.y); 
         ctx.rotate(h.angle);
         
@@ -316,7 +314,6 @@ function loop() {
         if (h.y > H + 120) halves.splice(i, 1);
     }
 
-    // 修复粒子画笔
     particles.forEach(p => {
         p.alpha -= 0.03;
         ctx.save(); 
@@ -338,12 +335,10 @@ function loop() {
     mouse.px = mouse.x; mouse.py = mouse.y;
 }
 
-// 完美适配电脑鼠标和手机触控坐标
 function updateMouse(e) { 
     const r = canvas.getBoundingClientRect(); 
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    // 加上比例换算，解决电脑网页缩小放大时的坐标偏移问题
     mouse.x = (clientX - r.left) * (canvas.width / r.width); 
     mouse.y = (clientY - r.top) * (canvas.height / r.height); 
 }
@@ -352,6 +347,12 @@ function resetMouse() { mouse.down = false; mouse.px = -999; mouse.py = -999; }
 ['mousedown','touchstart'].forEach(evt => canvas.addEventListener(evt, e => { mouse.down=true; updateMouse(e); mouse.px=mouse.x; mouse.py=mouse.y; }, {passive: false}));
 ['mousemove','touchmove'].forEach(evt => window.addEventListener(evt, e => { if(mouse.down) { e.preventDefault(); updateMouse(e); } }, {passive: false}));
 ['mouseup','touchend','touchcancel'].forEach(evt => window.addEventListener(evt, resetMouse));
+
+// 强制绑定点击事件，确保按钮绝对生效
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('startBtn').addEventListener('touchstart', function(e){ e.preventDefault(); startGame(); }, {passive: false});
+document.getElementById('restartBtn').addEventListener('click', startGame);
+document.getElementById('restartBtn').addEventListener('touchstart', function(e){ e.preventDefault(); startGame(); }, {passive: false});
 </script>
 </body>
 </html>
