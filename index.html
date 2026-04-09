@@ -1,35 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>蔬菜锦衣卫 - 力拔山兮版</title>
+    <title>VEGGIE NINJA - Ultimate Edition</title>
     <style>
-        :root { --red: #b91c1c; --scroll: #d4af37; }
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-touch-callout: none; }
-        body { background: #000; display: flex; align-items: center; justify-content: center; height: 100dvh; overflow: hidden; font-family: "STKaiti", "KaiTi", serif; }
+        :root { --red: #dc2626; --gold: #fbbf24; }
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-touch-callout: none; font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans", Arial, sans-serif; }
+        body { background: #000; display: flex; align-items: center; justify-content: center; height: 100dvh; overflow: hidden; }
         
         #wrapper { position: relative; width: 100%; max-width: 480px; height: 100%; box-shadow: 0 0 20px rgba(0,0,0,0.9); overflow: hidden; background: #111; }
         
         #gameBg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
         canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; touch-action: none; }
 
-        /* 游戏界面 UI */
-        #gameUI { position: absolute; top: 0; left: 0; width: 100%; padding: env(safe-area-inset-top, 20px) 20px 15px; display: flex; justify-content: space-between; z-index: 10; color: #fff; text-shadow: 2px 2px 4px #000; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-        #scoreBox { font-size: 22px; font-weight: bold; border-bottom: 2px solid var(--scroll); padding-bottom: 4px;}
-        #livesBox { font-size: 20px; color: var(--scroll); letter-spacing: 2px;}
+        /* Game UI */
+        #gameUI { position: absolute; top: 0; left: 0; width: 100%; padding: env(safe-area-inset-top, 20px) 20px 15px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 10; color: #fff; text-shadow: 2px 2px 4px #000; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+        #scoreBox { font-size: 24px; font-weight: bold; }
+        #highScoreBox { font-size: 14px; color: var(--gold); margin-top: 4px; letter-spacing: 1px;}
+        #livesBox { font-size: 20px; letter-spacing: 2px; text-shadow: 0 0 5px #000;}
         
-        #comboBox { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); color: #fbbf24; font-size: 28px; font-weight: bold; text-shadow: 0 0 15px #b91c1c; opacity: 0; transition: 0.2s; z-index: 10;}
-        #frenzyWarning { position: absolute; top: 30%; width: 100%; text-align: center; color: #ef4444; font-size: 42px; font-weight: bold; text-shadow: 0 0 20px #fff; pointer-events: none; opacity: 0; z-index: 15; transition: 0.3s; letter-spacing: 4px;}
+        #comboBox { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); color: var(--gold); font-size: 32px; font-weight: bold; font-style: italic; text-shadow: 0 0 15px var(--red); opacity: 0; transition: 0.1s; z-index: 10;}
+        #frenzyWarning { position: absolute; top: 30%; width: 100%; text-align: center; color: var(--red); font-size: 38px; font-weight: 900; text-shadow: 0 0 20px #fff; pointer-events: none; opacity: 0; z-index: 15; transition: 0.3s; letter-spacing: 2px;}
 
-        /* 开屏界面 (已移除 blur 虚化特效) */
-        #startScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; z-index: 20; padding-top: 15%; background: rgba(0,0,0,0.65); transition: opacity 0.3s;}
-        .title-scroll { background: rgba(24, 24, 27, 0.95); border: 3px solid #b48608; border-radius: 4px; padding: 15px 40px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.9); margin-bottom: 20px;}
-        .title-scroll h1 { font-size: 42px; color: #fbbf24; text-shadow: 2px 2px 4px #000; letter-spacing: 2px;}
-        .title-scroll p { color: #a1a1aa; font-size: 14px; letter-spacing: 3px; font-family: sans-serif; margin-top: 5px;}
+        /* Start Screen */
+        #startScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; z-index: 20; padding-top: 15%; background: rgba(0,0,0,0.7); transition: opacity 0.3s;}
+        .title-scroll { background: rgba(24, 24, 27, 0.95); border: 3px solid #b48608; border-radius: 8px; padding: 20px 40px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.9); margin-bottom: 20px;}
+        .title-scroll h1 { font-size: 42px; color: var(--gold); text-shadow: 2px 2px 4px #000; letter-spacing: 2px; margin-bottom: 5px; font-weight: 900;}
+        .title-scroll p { color: #a1a1aa; font-size: 14px; letter-spacing: 5px; font-weight: bold;}
         
         .hero-container { flex-grow: 1; display: flex; justify-content: center; align-items: center; width: 100%; animation: breathe 3s ease-in-out infinite; }
-        .hero-container img { max-height: 48vh; object-fit: contain; filter: drop-shadow(0 20px 20px rgba(0,0,0,0.9)); }
+        .hero-container img { max-height: 45vh; object-fit: contain; filter: drop-shadow(0 20px 20px rgba(0,0,0,0.9)); }
         
         @keyframes breathe {
             0% { transform: translateY(0px) scale(1); }
@@ -37,14 +38,16 @@
             100% { transform: translateY(0px) scale(1); }
         }
 
-        .btn { margin-bottom: env(safe-area-inset-bottom, 40px); padding: 15px 50px; background: linear-gradient(to bottom, #dc2626, #991b1b); color: #fff; border: 2px solid #fbbf24; font-size: 26px; cursor: pointer; border-radius: 30px; font-weight: bold; box-shadow: 0 6px 0 #7f1d1d, 0 10px 20px rgba(0,0,0,0.5); transition: 0.1s; z-index: 99;}
-        .btn:active { transform: translateY(6px); box-shadow: 0 0px 0 #7f1d1d; }
+        .btn { margin-bottom: env(safe-area-inset-bottom, 40px); padding: 18px 60px; background: linear-gradient(to bottom, #ef4444, #991b1b); color: #fff; border: 2px solid var(--gold); font-size: 28px; cursor: pointer; border-radius: 40px; font-weight: 900; box-shadow: 0 8px 0 #7f1d1d, 0 15px 20px rgba(0,0,0,0.6); transition: 0.1s; z-index: 99; text-transform: uppercase; letter-spacing: 1px;}
+        .btn:active { transform: translateY(8px); box-shadow: 0 0px 0 #7f1d1d; }
 
-        /* 加载与结束遮罩 */
-        #loading { position: absolute; inset: 0; background: #0f172a; color: #fbbf24; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 24px; z-index: 50; font-weight: bold;}
-        #loading span { font-size: 16px; color: #94a3b8; margin-top: 15px; font-weight: normal; text-align: center; padding: 0 20px;}
-        #progressText { margin-top: 10px; font-size: 32px; color: #ef4444; }
+        /* Loading Screen */
+        #loading { position: absolute; inset: 0; background: #0f172a; color: var(--gold); display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 24px; z-index: 50; font-weight: bold;}
+        #loading span { font-size: 14px; color: #94a3b8; margin-top: 15px; font-weight: normal; text-align: center; padding: 0 20px;}
+        #progressText { margin-top: 10px; font-size: 36px; color: var(--red); font-weight: 900;}
+        #errorLog { color: var(--red); font-size: 16px; margin-top: 20px; text-align: center; line-height: 1.5; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;}
         
+        /* Game Over Screen */
         #gameOverScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.3s;}
         
         .hide-element { opacity: 0 !important; pointer-events: none !important; }
@@ -57,38 +60,69 @@
     <img id="gameBg" src="bg.jpg" alt="background">
 
     <div id="loading">
-        正在调兵遣将...
+        LOADING ASSETS...
         <div id="progressText">0%</div>
-        <span>(首次加载超清原画需要一点时间，请耐心等待)</span>
+        <span>(Loading high-res textures, please wait...)</span>
+        <div id="errorLog"></div>
     </div>
 
     <div id="gameUI">
-        <div id="scoreBox">功勋：<span id="scoreVal">0</span></div>
-        <div id="livesBox">令令令令令令令令令令</div> </div>
+        <div>
+            <div id="scoreBox">SCORE: <span id="scoreVal">0</span></div>
+            <div id="highScoreBox">BEST: <span id="highScoreVal">0</span></div>
+        </div>
+        <div id="livesBox">❤️❤️❤️❤️❤️</div>
+    </div>
+    
     <div id="comboBox"></div>
-    <div id="frenzyWarning">🚨 蔬菜暴动 🚨</div>
+    <div id="frenzyWarning">🚨 VEGGIE FRENZY 🚨</div>
 
     <canvas id="gameCanvas"></canvas>
     
     <div id="startScreen" class="hide-element">
         <div class="title-scroll">
-            <h1>蔬菜锦衣卫</h1>
-            <p>SHU CAI JIN YI WEI</p>
+            <h1>VEGGIE NINJA</h1>
+            <p>SLASH THE GREENS</p>
         </div>
         <div class="hero-container">
-            <img src="hero.png" alt="锦衣卫">
+            <img src="hero.png" alt="Hero">
         </div>
-        <button class="btn" id="startBtn">领命出征</button>
+        <button class="btn" id="startBtn">START GAME</button>
     </div>
 
     <div id="gameOverScreen">
-        <h1 id="statusTitle" style="color: #ef4444; font-size: 48px; margin-bottom: 10px; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);">力竭隐退</h1>
-        <p id="finalScore" style="font-size: 24px; color: #fbbf24; margin-bottom: 40px; font-weight: bold;">最终功勋：0</p>
-        <button class="btn" id="restartBtn">再次出征</button>
+        <h1 id="statusTitle" style="color: var(--red); font-size: 52px; margin-bottom: 10px; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); font-weight: 900;">GAME OVER</h1>
+        <p style="font-size: 24px; color: var(--gold); margin-bottom: 10px; font-weight: bold;">FINAL SCORE: <span id="finalScore">0</span></p>
+        <p id="newRecordTxt" class="hide-element" style="color: #10b981; font-weight: bold; font-size: 20px; margin-bottom: 30px; animation: breathe 1s infinite;">★ NEW RECORD ★</p>
+        <button class="btn" id="restartBtn" style="margin-top: 20px;">TRY AGAIN</button>
     </div>
 </div>
 
 <script>
+// --- Web Audio Synthesizer Engine (No external files needed) ---
+let audioCtx;
+function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, type, duration, vol=0.1) {
+    if(!audioCtx) return;
+    let osc = audioCtx.createOscillator();
+    let gain = audioCtx.createGain();
+    osc.type = type; 
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if(type === 'sawtooth') osc.frequency.exponentialRampToValueAtTime(freq*0.1, audioCtx.currentTime + duration); 
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+}
+function playSlash() { playTone(800, 'triangle', 0.1, 0.05); }
+function playCut() { playTone(1200, 'square', 0.08, 0.1); }
+function playPerfect() { playTone(880, 'sine', 0.1, 0.2); setTimeout(()=>playTone(1760, 'sine', 0.3, 0.2), 80); }
+function playBomb() { playTone(150, 'sawtooth', 0.6, 0.4); }
+
+// --- Game Setup ---
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W, H;
@@ -101,47 +135,79 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+// --- Asset Loader ---
 const IMAGES = {};
 const VEGGIE_KEYS = ['garlic', 'cucumber', 'corn', 'tomato', 'lotus', 'pepper', 'cabbage', 'potato', 'pumpkin', 'chili', 'carrot', 'eggplant'];
 const ASSET_LIST = [...VEGGIE_KEYS, 'bg', 'hero', 'bomb']; 
 let loadedCount = 0;
+let errorCount = 0;
+
+function checkCompletion() {
+    let percent = Math.floor((loadedCount / ASSET_LIST.length) * 100);
+    if(errorCount === 0) document.getElementById('progressText').innerText = percent + '%';
+    
+    if (loadedCount === ASSET_LIST.length) {
+        if (errorCount > 0) {
+            document.getElementById('progressText').innerHTML = `Missing ${errorCount} file(s)<br><span style="font-size:16px; color:#fff;">(Skipping in 3s...)</span>`;
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hide-element');
+                document.getElementById('startScreen').classList.remove('hide-element');
+            }, 3500);
+        } else {
+            document.getElementById('loading').classList.add('hide-element');
+            document.getElementById('startScreen').classList.remove('hide-element');
+        }
+    }
+}
 
 function loadAssets() {
     ASSET_LIST.forEach(key => {
         const img = new Image();
-        img.src = key === 'bg' ? `${key}.jpg` : `${key}.png`;
-        img.onload = () => {
-            IMAGES[key] = img;
-            loadedCount++;
-            let percent = Math.floor((loadedCount / ASSET_LIST.length) * 100);
-            document.getElementById('progressText').innerText = percent + '%';
-            if (loadedCount === ASSET_LIST.length) {
-                document.getElementById('loading').classList.add('hide-element');
-                document.getElementById('startScreen').classList.remove('hide-element');
-            }
+        const expectedFileName = key === 'bg' ? `${key}.jpg` : `${key}.png`;
+        img.src = expectedFileName;
+        
+        img.onload = () => { IMAGES[key] = img; loadedCount++; checkCompletion(); };
+        img.onerror = () => { 
+            errorCount++; loadedCount++; 
+            document.getElementById('errorLog').innerHTML += `File not found: <b>${expectedFileName}</b><br>`;
+            checkCompletion();
         };
-        img.onerror = () => { console.error(`图片缺失: ${img.src}`); };
     });
 }
 loadAssets();
 
+// --- Game Logic ---
 let items = [], halves = [], slashes = [], particles = [];
-let score = 0, lives = 10, gameActive = false, difficulty = 0, spawnTimer = 0, combo = 0, comboTimer = 0;
+let score = 0, lives = 5, gameActive = false, difficulty = 0;
+let spawnTimer = 0, waveTimer = 0, combo = 0, comboTimer = 0;
 let mouse = { x: -999, y: -999, px: -999, py: -999, down: false };
-let frenzyActive = false, frenzyTimer = 0, timeUntilFrenzy = 1000;
+let frenzyActive = false, frenzyTimer = 0, timeUntilFrenzy = 1200;
+let screenShake = 0;
+let bestScore = localStorage.getItem('veggieNinjaBest') || 0;
+document.getElementById('highScoreVal').innerText = bestScore;
 
-function spawnItem() {
+function spawnItem(isBurst = false) {
     const isBomb = !frenzyActive && Math.random() < 0.15 + (difficulty * 0.005);
     const key = isBomb ? 'bomb' : VEGGIE_KEYS[Math.floor(Math.random() * VEGGIE_KEYS.length)];
+    
+    // Wave spawn from sides vs Normal spawn from bottom
+    let startX = W * 0.15 + Math.random() * (W * 0.7);
+    let startY = H + 80;
+    let velX = (Math.random() - 0.5) * (W * 0.018);
+    let velY = -(H * 0.022 + Math.random() * (H * 0.005) + difficulty * 0.2);
+
+    if (isBurst) {
+        startY = H * 0.6 + Math.random() * (H * 0.2);
+        let fromLeft = Math.random() > 0.5;
+        startX = fromLeft ? -50 : W + 50;
+        velX = (fromLeft ? 1 : -1) * (W * 0.02 + Math.random() * W * 0.01);
+        velY = -(H * 0.015 + Math.random() * H * 0.01);
+    }
+
     items.push({
-        x: W * 0.15 + Math.random() * (W * 0.7), 
-        y: H + 80,
-        vx: (Math.random() - 0.5) * (W * 0.018), 
-        vy: -(H * 0.022 + Math.random() * (H * 0.005) + difficulty * 0.2), 
-        spin: (Math.random() - 0.5) * 0.15, 
-        angle: 0,
-        img: IMAGES[key], 
-        isBomb: isBomb,
+        x: startX, y: startY, vx: velX, vy: velY,
+        spin: (Math.random() - 0.5) * 0.15, angle: 0,
+        img: IMAGES[key], isBomb: isBomb,
         size: isBomb ? Math.min(W * 0.22, 90) : Math.min(W * 0.26, 110)
     });
 }
@@ -168,11 +234,14 @@ function addInkSplash(x, y, isBomb) {
 }
 
 function startGame() {
+    initAudio();
     items = []; halves = []; slashes = []; particles = [];
-    score = 0; lives = 10; combo = 0; difficulty = 0; frenzyActive = false; timeUntilFrenzy = 1000;
+    score = 0; lives = 5; combo = 0; difficulty = 0; 
+    frenzyActive = false; timeUntilFrenzy = 1200; screenShake = 0;
     
     document.getElementById('startScreen').classList.add('hide-element');
     document.getElementById('gameOverScreen').classList.remove('show-element');
+    document.getElementById('newRecordTxt').classList.add('hide-element');
     document.getElementById('gameUI').classList.add('show-element');
     document.getElementById('frenzyWarning').style.opacity = 0;
     
@@ -183,14 +252,13 @@ function startGame() {
 
 function updateUI() {
     document.getElementById('scoreVal').innerText = score;
-    document.getElementById('livesBox').innerText = '令'.repeat(Math.max(0, lives));
+    document.getElementById('livesBox').innerText = '❤️'.repeat(Math.max(0, lives));
 }
 
 function showCombo() {
     const el = document.getElementById('comboBox');
-    el.innerText = combo + ' 连斩功勋！';
-    el.style.opacity = 1;
-    el.style.transform = 'translateX(-50%) scale(1.1)';
+    el.innerText = combo + ' COMBO!';
+    el.style.opacity = 1; el.style.transform = 'translateX(-50%) scale(1.2)';
     setTimeout(() => { el.style.transform = 'translateX(-50%) scale(1)'; }, 50);
 }
 
@@ -198,10 +266,14 @@ function endGame() {
     gameActive = false;
     document.getElementById('gameUI').classList.remove('show-element');
     document.getElementById('gameOverScreen').classList.add('show-element');
-    document.getElementById('finalScore').innerText = '最终功勋：' + score;
-    const title = document.getElementById('statusTitle');
-    title.innerText = score > 200 ? "名震江湖" : "力竭隐退";
-    title.style.color = score > 200 ? "#fbbf24" : "#ef4444";
+    document.getElementById('finalScore').innerText = score;
+    
+    if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('veggieNinjaBest', bestScore);
+        document.getElementById('highScoreVal').innerText = bestScore;
+        document.getElementById('newRecordTxt').classList.remove('hide-element');
+    }
 }
 
 function loop() {
@@ -211,6 +283,14 @@ function loop() {
     ctx.globalAlpha = 1; 
     ctx.clearRect(0, 0, W, H);
 
+    // Screen Shake Logic
+    ctx.save();
+    if (screenShake > 0) {
+        ctx.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake);
+        screenShake--;
+    }
+
+    // Frenzy Mode Logic
     timeUntilFrenzy--;
     if (timeUntilFrenzy <= 0 && !frenzyActive) {
         frenzyActive = true; frenzyTimer = 600; 
@@ -231,16 +311,33 @@ function loop() {
         if (comboTimer === 0) { combo = 0; document.getElementById('comboBox').style.opacity = 0; }
     }
 
-    let currentSpawnInterval = frenzyActive ? 18 : Math.max(35, 80 - Math.floor(difficulty * 2));
+    // Spawning Logic
+    let currentSpawnInterval = frenzyActive ? 15 : Math.max(30, 70 - Math.floor(difficulty * 2));
     spawnTimer++;
     if (spawnTimer >= currentSpawnInterval) {
         spawnTimer = 0; spawnItem(); 
         if(!frenzyActive) difficulty += 0.05;
     }
-
-    if (mouse.down && mouse.px !== -999) {
-        if(Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py) > 2) slashes.push({ x: mouse.x, y: mouse.y, px: mouse.px, py: mouse.py, life: 8 });
+    
+    // Wave Burst Spawning
+    if (!frenzyActive) {
+        waveTimer++;
+        if (waveTimer > 400 - difficulty*10) { 
+            waveTimer = 0;
+            let burstCount = Math.floor(Math.random() * 3) + 2; 
+            for(let i=0; i<burstCount; i++) spawnItem(true);
+        }
     }
+
+    // Slash Rendering & Hit Detection
+    if (mouse.down && mouse.px !== -999) {
+        let distMoved = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py);
+        if(distMoved > 2) {
+            slashes.push({ x: mouse.x, y: mouse.y, px: mouse.px, py: mouse.py, life: 8 });
+            if(distMoved > 20 && Math.random() > 0.8) playSlash(); 
+        }
+    }
+    
     slashes.forEach(s => {
         ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y);
         ctx.strokeStyle = `rgba(239, 68, 68, ${s.life / 8})`; ctx.lineWidth = s.life * 3; ctx.lineCap = 'round'; ctx.stroke(); 
@@ -258,28 +355,43 @@ function loop() {
             let dx = mouse.x - mouse.px, dy = mouse.y - mouse.py;
             let len = Math.hypot(dx, dy);
             if (len > 5) {
-                let dist = Math.abs((dy*item.x - dx*item.y + mouse.x*mouse.py - mouse.y*mouse.px) / len);
-                if (dist < item.size/2 && item.x > Math.min(mouse.x, mouse.px) - item.size && item.x < Math.max(mouse.x, mouse.px) + item.size && item.y > Math.min(mouse.y, mouse.py) - item.size && item.y < Math.max(mouse.y, mouse.py) + item.size) {
+                let distToCenter = Math.abs((dy*item.x - dx*item.y + mouse.x*mouse.py - mouse.y*mouse.px) / len);
+                
+                if (distToCenter < item.size/2 && item.x > Math.min(mouse.x, mouse.px) - item.size && item.x < Math.max(mouse.x, mouse.px) + item.size && item.y > Math.min(mouse.y, mouse.py) - item.size && item.y < Math.max(mouse.y, mouse.py) + item.size) {
                     
                     addInkSplash(item.x, item.y, item.isBomb);
                     
                     if (item.isBomb) {
+                        playBomb();
+                        screenShake = 25; 
                         lives--; updateUI(); 
-                        if (lives <= 0) { endGame(); return; }
+                        if (lives <= 0) { setTimeout(endGame, 500); return; } 
                     } else {
                         spawnHalves(item, Math.atan2(dy, dx));
+                        
+                        // CRITICAL HIT
+                        let isPerfect = distToCenter < item.size / 8; 
+                        
+                        if (isPerfect) {
+                            playPerfect();
+                            score += (frenzyActive ? 60 : 30);
+                            particles.push({x: item.x, y: item.y - 20, vx: 0, vy: -3, size: 36, alpha: 1.5, color: '#fbbf24', text: 'PERFECT!'});
+                        } else {
+                            playCut();
+                            score += (frenzyActive ? 20 : 10);
+                            particles.push({x: item.x, y: item.y - 20, vx: 0, vy: -2, size: 24, alpha: 1, color: '#fff', text: 'SLASH'});
+                        }
+
                         combo++; comboTimer = 60;
-                        score += (frenzyActive ? 20 : 10); 
                         if(combo > 1) showCombo();
                         updateUI();
-                        particles.push({x: item.x, y: item.y - 20, vx: 0, vy: -2, size: 28, alpha: 1, color: '#fbbf24', text: '斩'});
                     }
                     items.splice(i, 1); continue;
                 }
             }
         }
 
-        if (item.y > H + 120) { 
+        if (item.y > H + 120 && item.vy > 0) { 
             if (!item.isBomb && !frenzyActive) { 
                 lives--; updateUI(); 
                 if (lives <= 0) { endGame(); return; } 
@@ -298,30 +410,23 @@ function loop() {
     for (let i = halves.length - 1; i >= 0; i--) {
         let h = halves[i];
         h.vy += (H * 0.0008); h.x += h.vx; h.y += h.vy; h.angle += h.spin;
-        ctx.save(); 
-        ctx.globalAlpha = 1; 
-        ctx.translate(h.x, h.y); 
-        ctx.rotate(h.angle);
-        
-        ctx.beginPath();
-        ctx.rotate(-h.angle + h.cutAngle);
+        ctx.save(); ctx.globalAlpha = 1; ctx.translate(h.x, h.y); ctx.rotate(h.angle);
+        ctx.beginPath(); ctx.rotate(-h.angle + h.cutAngle);
         if (h.isRight) { ctx.rect(0, -h.size, h.size*2, h.size*2); } else { ctx.rect(-h.size*2, -h.size, h.size*2, h.size*2); }
-        ctx.clip();
-        ctx.rotate(h.angle - h.cutAngle);
-        
+        ctx.clip(); ctx.rotate(h.angle - h.cutAngle);
         if(h.img) ctx.drawImage(h.img, -h.size/2, -h.size/2, h.size, h.size);
         ctx.restore();
         if (h.y > H + 120) halves.splice(i, 1);
     }
 
     particles.forEach(p => {
-        p.alpha -= 0.03;
+        p.alpha -= p.text ? 0.02 : 0.03;
         ctx.save(); 
         if(p.text) {
             p.y += p.vy;
-            ctx.font = 'bold ' + p.size + 'px "KaiTi", serif';
-            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, p.alpha);
-            ctx.textAlign = 'center'; 
+            ctx.font = '900 ' + p.size + 'px "Trebuchet MS", sans-serif';
+            ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+            ctx.textAlign = 'center'; ctx.shadowColor = p.color === '#fbbf24' ? '#b91c1c' : '#000'; ctx.shadowBlur = 10;
             ctx.fillText(p.text, p.x, p.y);
         } else {
             p.vy += 0.4; p.x += p.vx; p.y += p.vy;
@@ -332,6 +437,7 @@ function loop() {
     });
     particles = particles.filter(p => p.alpha > 0);
 
+    ctx.restore(); 
     mouse.px = mouse.x; mouse.py = mouse.y;
 }
 
@@ -348,7 +454,6 @@ function resetMouse() { mouse.down = false; mouse.px = -999; mouse.py = -999; }
 ['mousemove','touchmove'].forEach(evt => window.addEventListener(evt, e => { if(mouse.down) { e.preventDefault(); updateMouse(e); } }, {passive: false}));
 ['mouseup','touchend','touchcancel'].forEach(evt => window.addEventListener(evt, resetMouse));
 
-// 强制绑定点击事件，确保按钮绝对生效
 document.getElementById('startBtn').addEventListener('click', startGame);
 document.getElementById('startBtn').addEventListener('touchstart', function(e){ e.preventDefault(); startGame(); }, {passive: false});
 document.getElementById('restartBtn').addEventListener('click', startGame);
